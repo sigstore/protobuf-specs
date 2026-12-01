@@ -7,9 +7,9 @@ WORKDIR /app
 RUN npm ci --install-strategy=shallow
 
 # /usr/bin/env is called from ts-proto but not in distroless by default; we use busybox for this
-FROM gcr.io/distroless/base-debian13:debug-nonroot@sha256:3c94d8e54b4b764bbfaf7ca0639884b46be5d4bf6137eff570f24b1d3f3a4c2b AS env-source
+FROM gcr.io/distroless/base-debian13:debug-nonroot@sha256:b983ff12a94fb4db956f4c47ebdf2d4c759e56a3c2539be2b382a4ea0530607c AS env-source
 
-FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:b8cec4b2f2126ff7bd034ec9ac207ffb3272667dfdc48376e3b035d3270549ba
+FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:675c532423b908f9e56f9d60a4e62309b63cd2a3175acb90a46b96f7ee68e121
 
 # node is installed in a non-default location in distroless
 ENV PATH=$PATH:/nodejs/bin
