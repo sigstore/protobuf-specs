@@ -125,7 +125,7 @@ pub struct PublicKeyIdentifier {
 #[prost_reflect(file_descriptor_set_bytes = "crate::FILE_DESCRIPTOR_SET_BYTES")]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ObjectIdentifier {
-    #[prost(int32, repeated, packed = "false", tag = "1")]
+    #[prost(int32, repeated, tag = "1")]
     pub id: ::prost::alloc::vec::Vec<i32>,
 }
 /// An OID and the corresponding (byte) value.
