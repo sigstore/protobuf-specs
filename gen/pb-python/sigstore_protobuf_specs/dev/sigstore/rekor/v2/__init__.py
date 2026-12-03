@@ -23,6 +23,25 @@ from .....io import intoto as ____io_intoto__
 from ...common import v1 as __common_v1__
 
 
+class PublicKeyCredentialAlgorithm(betterproto.Enum):
+    ALGORITHM_UNSPECIFIED = 0
+    ED25519 = 1
+    """
+    Ed25519 raw 32-byte public key and 64-byte signature (RFC 8032 Section 5.1.2).
+    """
+
+    ML_DSA_44 = 2
+    """
+    ML-DSA-44 raw 1,312-byte public key and 2,420-byte signature (FIPS 204).
+    """
+
+    @classmethod
+    def __get_pydantic_core_schema__(cls, _source_type, _handler):
+        from pydantic_core import core_schema
+
+        return core_schema.int_schema(ge=0)
+
+
 @dataclass(eq=False, repr=False)
 class PublicKey(betterproto.Message):
     """PublicKey contains an encoded public key"""
@@ -202,17 +221,21 @@ class CreateEntryRequest(betterproto.Message):
 class PublicKeyCredential(betterproto.Message):
     public_key: bytes = betterproto.bytes_field(1)
     """
-    The public key used to verify the signature.
-     MUST be an Ed25519 public key (SPKI DER-encoded) or an ML-DSA-44 public key (SPKI DER-encoded).
+    The raw public key bytes used to verify the signature, encoded as defined by algorithm
+     (32-byte raw Ed25519 public key per RFC 8032 Section 5.1.2, or 1,312-byte raw ML-DSA-44
+     public key per FIPS 204).
     """
 
-    signature: bytes = betterproto.bytes_field(2)
+    algorithm: "PublicKeyCredentialAlgorithm" = betterproto.enum_field(2)
+    """The signature algorithm and key/receipt encoding."""
+
+    signature: bytes = betterproto.bytes_field(3)
     """
-    The signature computed over the specification identifier, checksum, and context strings,
+    The raw signature computed over the specification identifier and leaf prefix,
      as defined by the c2sp.org/identity-transparency specification.
     """
 
-    context: bytes = betterproto.bytes_field(3)
+    context: bytes = betterproto.bytes_field(4)
     """
     Optional context value to record alongside the message. Must be a SHA-256 digest.
      Must be signed as defined by the c2sp.org/identity-transparency specification.
@@ -252,4 +275,5 @@ rebuild_dataclass(HashedRekordLogEntryV002)  # type: ignore
 rebuild_dataclass(Entry)  # type: ignore
 rebuild_dataclass(Spec)  # type: ignore
 rebuild_dataclass(CreateEntryRequest)  # type: ignore
+rebuild_dataclass(PublicKeyCredential)  # type: ignore
 rebuild_dataclass(IdentityRequestV001)  # type: ignore

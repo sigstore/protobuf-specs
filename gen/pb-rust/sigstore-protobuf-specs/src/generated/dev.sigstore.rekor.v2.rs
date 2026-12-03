@@ -221,18 +221,70 @@ pub mod create_entry_request {
 #[prost_reflect(file_descriptor_set_bytes = "crate::FILE_DESCRIPTOR_SET_BYTES")]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PublicKeyCredential {
-    /// The public key used to verify the signature.
-    /// MUST be an Ed25519 public key (SPKI DER-encoded) or an ML-DSA-44 public key (SPKI DER-encoded).
+    /// The raw public key bytes used to verify the signature, encoded as defined by algorithm
+    /// (32-byte raw Ed25519 public key per RFC 8032 Section 5.1.2, or 1,312-byte raw ML-DSA-44
+    /// public key per FIPS 204).
     #[prost(bytes = "vec", tag = "1")]
     pub public_key: ::prost::alloc::vec::Vec<u8>,
-    /// The signature computed over the specification identifier, checksum, and context strings,
+    /// The signature algorithm and key/receipt encoding.
+    #[prost(enumeration = "public_key_credential::Algorithm", tag = "2")]
+    pub algorithm: i32,
+    /// The raw signature computed over the specification identifier and leaf prefix,
     /// as defined by the c2sp.org/identity-transparency specification.
-    #[prost(bytes = "vec", tag = "2")]
+    #[prost(bytes = "vec", tag = "3")]
     pub signature: ::prost::alloc::vec::Vec<u8>,
     /// Optional context value to record alongside the message. Must be a SHA-256 digest.
     /// Must be signed as defined by the c2sp.org/identity-transparency specification.
-    #[prost(bytes = "vec", tag = "3")]
+    #[prost(bytes = "vec", tag = "4")]
     pub context: ::prost::alloc::vec::Vec<u8>,
+}
+/// Nested message and enum types in `PublicKeyCredential`.
+pub mod public_key_credential {
+    #[derive(
+        sigstore_protobuf_specs_derive::Deserialize_proto,
+        sigstore_protobuf_specs_derive::Serialize_proto
+    )]
+    #[derive(
+        Clone,
+        Copy,
+        Debug,
+        PartialEq,
+        Eq,
+        Hash,
+        PartialOrd,
+        Ord,
+        ::prost::Enumeration
+    )]
+    #[repr(i32)]
+    pub enum Algorithm {
+        Unspecified = 0,
+        /// Ed25519 raw 32-byte public key and 64-byte signature (RFC 8032 Section 5.1.2).
+        Ed25519 = 1,
+        /// ML-DSA-44 raw 1,312-byte public key and 2,420-byte signature (FIPS 204).
+        MlDsa44 = 2,
+    }
+    impl Algorithm {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Unspecified => "ALGORITHM_UNSPECIFIED",
+                Self::Ed25519 => "ED25519",
+                Self::MlDsa44 => "ML_DSA_44",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "ALGORITHM_UNSPECIFIED" => Some(Self::Unspecified),
+                "ED25519" => Some(Self::Ed25519),
+                "ML_DSA_44" => Some(Self::MlDsa44),
+                _ => None,
+            }
+        }
+    }
 }
 #[derive(
     sigstore_protobuf_specs_derive::Deserialize_proto,

@@ -8,12 +8,15 @@
 
 export interface PublicKeyCredential {
   /**
-   * The public key used to verify the signature.
-   * MUST be an Ed25519 public key (SPKI DER-encoded) or an ML-DSA-44 public key (SPKI DER-encoded).
+   * The raw public key bytes used to verify the signature, encoded as defined by algorithm
+   * (32-byte raw Ed25519 public key per RFC 8032 Section 5.1.2, or 1,312-byte raw ML-DSA-44
+   * public key per FIPS 204).
    */
   publicKey: Buffer;
+  /** The signature algorithm and key/receipt encoding. */
+  algorithm: PublicKeyCredential_Algorithm;
   /**
-   * The signature computed over the specification identifier, checksum, and context strings,
+   * The raw signature computed over the specification identifier and leaf prefix,
    * as defined by the c2sp.org/identity-transparency specification.
    */
   signature: Buffer;
@@ -22,6 +25,43 @@ export interface PublicKeyCredential {
    * Must be signed as defined by the c2sp.org/identity-transparency specification.
    */
   context: Buffer;
+}
+
+export enum PublicKeyCredential_Algorithm {
+  ALGORITHM_UNSPECIFIED = 0,
+  /** ED25519 - Ed25519 raw 32-byte public key and 64-byte signature (RFC 8032 Section 5.1.2). */
+  ED25519 = 1,
+  /** ML_DSA_44 - ML-DSA-44 raw 1,312-byte public key and 2,420-byte signature (FIPS 204). */
+  ML_DSA_44 = 2,
+}
+
+export function publicKeyCredential_AlgorithmFromJSON(object: any): PublicKeyCredential_Algorithm {
+  switch (object) {
+    case 0:
+    case "ALGORITHM_UNSPECIFIED":
+      return PublicKeyCredential_Algorithm.ALGORITHM_UNSPECIFIED;
+    case 1:
+    case "ED25519":
+      return PublicKeyCredential_Algorithm.ED25519;
+    case 2:
+    case "ML_DSA_44":
+      return PublicKeyCredential_Algorithm.ML_DSA_44;
+    default:
+      throw new globalThis.Error("Unrecognized enum value " + object + " for enum PublicKeyCredential_Algorithm");
+  }
+}
+
+export function publicKeyCredential_AlgorithmToJSON(object: PublicKeyCredential_Algorithm): string {
+  switch (object) {
+    case PublicKeyCredential_Algorithm.ALGORITHM_UNSPECIFIED:
+      return "ALGORITHM_UNSPECIFIED";
+    case PublicKeyCredential_Algorithm.ED25519:
+      return "ED25519";
+    case PublicKeyCredential_Algorithm.ML_DSA_44:
+      return "ML_DSA_44";
+    default:
+      throw new globalThis.Error("Unrecognized enum value " + object + " for enum PublicKeyCredential_Algorithm");
+  }
 }
 
 export interface OidcCredential {
@@ -43,6 +83,7 @@ export const PublicKeyCredential: MessageFns<PublicKeyCredential> = {
   fromJSON(object: any): PublicKeyCredential {
     return {
       publicKey: isSet(object.publicKey) ? Buffer.from(bytesFromBase64(object.publicKey)) : Buffer.alloc(0),
+      algorithm: isSet(object.algorithm) ? publicKeyCredential_AlgorithmFromJSON(object.algorithm) : 0,
       signature: isSet(object.signature) ? Buffer.from(bytesFromBase64(object.signature)) : Buffer.alloc(0),
       context: isSet(object.context) ? Buffer.from(bytesFromBase64(object.context)) : Buffer.alloc(0),
     };
@@ -52,6 +93,9 @@ export const PublicKeyCredential: MessageFns<PublicKeyCredential> = {
     const obj: any = {};
     if (message.publicKey.length !== 0) {
       obj.publicKey = base64FromBytes(message.publicKey);
+    }
+    if (message.algorithm !== 0) {
+      obj.algorithm = publicKeyCredential_AlgorithmToJSON(message.algorithm);
     }
     if (message.signature.length !== 0) {
       obj.signature = base64FromBytes(message.signature);
