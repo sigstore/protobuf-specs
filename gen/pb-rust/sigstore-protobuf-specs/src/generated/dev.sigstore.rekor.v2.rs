@@ -222,19 +222,18 @@ pub mod create_entry_request {
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PublicKeyCredential {
     /// The raw public key bytes used to verify the signature, encoded as defined by algorithm
-    /// (32-byte raw Ed25519 public key per RFC 8032 Section 5.1.2, or 1,312-byte raw ML-DSA-44
-    /// public key per FIPS 204).
+    /// (1,312-byte raw ML-DSA-44 public key per FIPS 204).
     #[prost(bytes = "vec", tag = "1")]
     pub public_key: ::prost::alloc::vec::Vec<u8>,
     /// The signature algorithm and key/receipt encoding.
     #[prost(enumeration = "public_key_credential::Algorithm", tag = "2")]
     pub algorithm: i32,
     /// The raw signature computed over the specification identifier and leaf prefix,
-    /// as defined by the c2sp.org/identity-transparency specification.
+    /// as defined by the c2sp.org/idleaf-tlog specification.
     #[prost(bytes = "vec", tag = "3")]
     pub signature: ::prost::alloc::vec::Vec<u8>,
     /// Optional context value to record alongside the message. Must be a SHA-256 digest.
-    /// Must be signed as defined by the c2sp.org/identity-transparency specification.
+    /// Must be signed as defined by the c2sp.org/idleaf-tlog specification.
     #[prost(bytes = "vec", tag = "4")]
     pub context: ::prost::alloc::vec::Vec<u8>,
 }
@@ -258,10 +257,8 @@ pub mod public_key_credential {
     #[repr(i32)]
     pub enum Algorithm {
         Unspecified = 0,
-        /// Ed25519 raw 32-byte public key and 64-byte signature (RFC 8032 Section 5.1.2).
-        Ed25519 = 1,
         /// ML-DSA-44 raw 1,312-byte public key and 2,420-byte signature (FIPS 204).
-        MlDsa44 = 2,
+        MlDsa44 = 6,
     }
     impl Algorithm {
         /// String value of the enum field names used in the ProtoBuf definition.
@@ -271,7 +268,6 @@ pub mod public_key_credential {
         pub fn as_str_name(&self) -> &'static str {
             match self {
                 Self::Unspecified => "ALGORITHM_UNSPECIFIED",
-                Self::Ed25519 => "ED25519",
                 Self::MlDsa44 => "ML_DSA_44",
             }
         }
@@ -279,7 +275,6 @@ pub mod public_key_credential {
         pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
             match value {
                 "ALGORITHM_UNSPECIFIED" => Some(Self::Unspecified),
-                "ED25519" => Some(Self::Ed25519),
                 "ML_DSA_44" => Some(Self::MlDsa44),
                 _ => None,
             }

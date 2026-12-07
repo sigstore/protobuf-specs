@@ -9,30 +9,27 @@
 export interface PublicKeyCredential {
   /**
    * The raw public key bytes used to verify the signature, encoded as defined by algorithm
-   * (32-byte raw Ed25519 public key per RFC 8032 Section 5.1.2, or 1,312-byte raw ML-DSA-44
-   * public key per FIPS 204).
+   * (1,312-byte raw ML-DSA-44 public key per FIPS 204).
    */
   publicKey: Buffer;
   /** The signature algorithm and key/receipt encoding. */
   algorithm: PublicKeyCredential_Algorithm;
   /**
    * The raw signature computed over the specification identifier and leaf prefix,
-   * as defined by the c2sp.org/identity-transparency specification.
+   * as defined by the c2sp.org/idleaf-tlog specification.
    */
   signature: Buffer;
   /**
    * Optional context value to record alongside the message. Must be a SHA-256 digest.
-   * Must be signed as defined by the c2sp.org/identity-transparency specification.
+   * Must be signed as defined by the c2sp.org/idleaf-tlog specification.
    */
   context: Buffer;
 }
 
 export enum PublicKeyCredential_Algorithm {
   ALGORITHM_UNSPECIFIED = 0,
-  /** ED25519 - Ed25519 raw 32-byte public key and 64-byte signature (RFC 8032 Section 5.1.2). */
-  ED25519 = 1,
   /** ML_DSA_44 - ML-DSA-44 raw 1,312-byte public key and 2,420-byte signature (FIPS 204). */
-  ML_DSA_44 = 2,
+  ML_DSA_44 = 6,
 }
 
 export function publicKeyCredential_AlgorithmFromJSON(object: any): PublicKeyCredential_Algorithm {
@@ -40,10 +37,7 @@ export function publicKeyCredential_AlgorithmFromJSON(object: any): PublicKeyCre
     case 0:
     case "ALGORITHM_UNSPECIFIED":
       return PublicKeyCredential_Algorithm.ALGORITHM_UNSPECIFIED;
-    case 1:
-    case "ED25519":
-      return PublicKeyCredential_Algorithm.ED25519;
-    case 2:
+    case 6:
     case "ML_DSA_44":
       return PublicKeyCredential_Algorithm.ML_DSA_44;
     default:
@@ -55,8 +49,6 @@ export function publicKeyCredential_AlgorithmToJSON(object: PublicKeyCredential_
   switch (object) {
     case PublicKeyCredential_Algorithm.ALGORITHM_UNSPECIFIED:
       return "ALGORITHM_UNSPECIFIED";
-    case PublicKeyCredential_Algorithm.ED25519:
-      return "ED25519";
     case PublicKeyCredential_Algorithm.ML_DSA_44:
       return "ML_DSA_44";
     default:
