@@ -25,12 +25,7 @@ from ...common import v1 as __common_v1__
 
 class PublicKeyCredentialAlgorithm(betterproto.Enum):
     ALGORITHM_UNSPECIFIED = 0
-    ED25519 = 1
-    """
-    Ed25519 raw 32-byte public key and 64-byte signature (RFC 8032 Section 5.1.2).
-    """
-
-    ML_DSA_44 = 2
+    ML_DSA_44 = 6
     """
     ML-DSA-44 raw 1,312-byte public key and 2,420-byte signature (FIPS 204).
     """
@@ -222,8 +217,7 @@ class PublicKeyCredential(betterproto.Message):
     public_key: bytes = betterproto.bytes_field(1)
     """
     The raw public key bytes used to verify the signature, encoded as defined by algorithm
-     (32-byte raw Ed25519 public key per RFC 8032 Section 5.1.2, or 1,312-byte raw ML-DSA-44
-     public key per FIPS 204).
+     (1,312-byte raw ML-DSA-44 public key per FIPS 204).
     """
 
     algorithm: "PublicKeyCredentialAlgorithm" = betterproto.enum_field(2)
@@ -232,13 +226,13 @@ class PublicKeyCredential(betterproto.Message):
     signature: bytes = betterproto.bytes_field(3)
     """
     The raw signature computed over the specification identifier and leaf prefix,
-     as defined by the c2sp.org/identity-transparency specification.
+     as defined by the c2sp.org/idleaf-tlog specification.
     """
 
     context: bytes = betterproto.bytes_field(4)
     """
     Optional context value to record alongside the message. Must be a SHA-256 digest.
-     Must be signed as defined by the c2sp.org/identity-transparency specification.
+     Must be signed as defined by the c2sp.org/idleaf-tlog specification.
     """
 
 
