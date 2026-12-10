@@ -23,6 +23,60 @@ pub struct TransparencyLogMonitorConfig {
     #[prost(uint32, tag = "3")]
     pub major_api_version: u32,
 }
+/// MapFunction identifies the mapping function a verifiable index is built with.
+#[derive(
+    sigstore_protobuf_specs_derive::Deserialize_proto,
+    sigstore_protobuf_specs_derive::Serialize_proto
+)]
+#[derive(::prost_reflect::ReflectMessage)]
+#[prost_reflect(message_name = "dev.sigstore.monitor.v1.MapFunction")]
+#[prost_reflect(file_descriptor_set_bytes = "crate::FILE_DESCRIPTOR_SET_BYTES")]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MapFunction {
+    /// Name of the key formatting rules, e.g. "hashedrekordv002".
+    #[prost(string, tag = "1")]
+    pub key_schema: ::prost::alloc::string::String,
+    /// Incremented when keys built under the previous rules are no longer
+    /// emitted. Starts at 1. Monitors MUST NOT query an index whose
+    /// key_schema or major_version they do not implement.
+    #[prost(uint32, tag = "2")]
+    pub major_version: u32,
+    /// Incremented when new keys are emitted in addition to existing ones.
+    #[prost(uint32, tag = "3")]
+    pub minor_version: u32,
+    /// SHA-256 digest of the WebAssembly module the index is built with.
+    /// Auditors MUST run the module with this digest.
+    #[prost(message, optional, tag = "4")]
+    pub wasm_digest: ::core::option::Option<super::super::common::v1::HashOutput>,
+}
+/// VerifiableIndexConfig describes a verifiable index over a Rekor log.
+#[derive(
+    sigstore_protobuf_specs_derive::Deserialize_proto,
+    sigstore_protobuf_specs_derive::Serialize_proto
+)]
+#[derive(::prost_reflect::ReflectMessage)]
+#[prost_reflect(message_name = "dev.sigstore.monitor.v1.VerifiableIndexConfig")]
+#[prost_reflect(file_descriptor_set_bytes = "crate::FILE_DESCRIPTOR_SET_BYTES")]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VerifiableIndexConfig {
+    /// Base URL for lookups and for the output log's checkpoint and tiles.
+    #[prost(string, tag = "1")]
+    pub read_url: ::prost::alloc::string::String,
+    /// Origin of the index's output log. Also the name of the key the
+    /// output log signs its checkpoints with.
+    #[prost(string, tag = "2")]
+    pub log_origin: ::prost::alloc::string::String,
+    /// Origin of the Rekor log this index is built from.
+    /// Joins with rekor_logs and with the trusted root.
+    #[prost(string, tag = "3")]
+    pub input_log_origin: ::prost::alloc::string::String,
+    /// Key that verifies the output log's checkpoints.
+    #[prost(message, optional, tag = "4")]
+    pub public_key: ::core::option::Option<super::super::common::v1::PublicKey>,
+    /// The mapping function the index is built with.
+    #[prost(message, optional, tag = "5")]
+    pub map_fn: ::core::option::Option<MapFunction>,
+}
 /// MonitorConfig contains the configurations for monitoring transparency logs.
 #[derive(
     sigstore_protobuf_specs_derive::Deserialize_proto,
@@ -39,4 +93,7 @@ pub struct MonitorConfig {
     /// Grouping for Certificate Transparency (CT) logs.
     #[prost(message, repeated, tag = "2")]
     pub ct_logs: ::prost::alloc::vec::Vec<TransparencyLogMonitorConfig>,
+    /// Verifiable indexes over the logs in rekor_logs.
+    #[prost(message, repeated, tag = "3")]
+    pub verifiable_indexes: ::prost::alloc::vec::Vec<VerifiableIndexConfig>,
 }

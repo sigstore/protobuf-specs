@@ -15,6 +15,8 @@ from typing import List
 import betterproto
 from pydantic.dataclasses import rebuild_dataclass
 
+from ...common import v1 as __common_v1__
+
 
 @dataclass(eq=False, repr=False)
 class TransparencyLogMonitorConfig(betterproto.Message):
@@ -43,6 +45,58 @@ class TransparencyLogMonitorConfig(betterproto.Message):
 
 
 @dataclass(eq=False, repr=False)
+class MapFunction(betterproto.Message):
+    """
+    MapFunction identifies the mapping function a verifiable index is built with.
+    """
+
+    key_schema: str = betterproto.string_field(1)
+    """Name of the key formatting rules, e.g. "hashedrekordv002"."""
+
+    major_version: int = betterproto.uint32_field(2)
+    """
+    Incremented when keys built under the previous rules are no longer
+     emitted. Starts at 1. Monitors MUST NOT query an index whose
+     key_schema or major_version they do not implement.
+    """
+
+    minor_version: int = betterproto.uint32_field(3)
+    """Incremented when new keys are emitted in addition to existing ones."""
+
+    wasm_digest: "__common_v1__.HashOutput" = betterproto.message_field(4)
+    """
+    SHA-256 digest of the WebAssembly module the index is built with.
+     Auditors MUST run the module with this digest.
+    """
+
+
+@dataclass(eq=False, repr=False)
+class VerifiableIndexConfig(betterproto.Message):
+    """VerifiableIndexConfig describes a verifiable index over a Rekor log."""
+
+    read_url: str = betterproto.string_field(1)
+    """Base URL for lookups and for the output log's checkpoint and tiles."""
+
+    log_origin: str = betterproto.string_field(2)
+    """
+    Origin of the index's output log. Also the name of the key the
+     output log signs its checkpoints with.
+    """
+
+    input_log_origin: str = betterproto.string_field(3)
+    """
+    Origin of the Rekor log this index is built from.
+     Joins with rekor_logs and with the trusted root.
+    """
+
+    public_key: "__common_v1__.PublicKey" = betterproto.message_field(4)
+    """Key that verifies the output log's checkpoints."""
+
+    map_fn: "MapFunction" = betterproto.message_field(5)
+    """The mapping function the index is built with."""
+
+
+@dataclass(eq=False, repr=False)
 class MonitorConfig(betterproto.Message):
     """
     MonitorConfig contains the configurations for monitoring transparency logs.
@@ -54,5 +108,10 @@ class MonitorConfig(betterproto.Message):
     ct_logs: List["TransparencyLogMonitorConfig"] = betterproto.message_field(2)
     """Grouping for Certificate Transparency (CT) logs."""
 
+    verifiable_indexes: List["VerifiableIndexConfig"] = betterproto.message_field(3)
+    """Verifiable indexes over the logs in rekor_logs."""
 
+
+rebuild_dataclass(MapFunction)  # type: ignore
+rebuild_dataclass(VerifiableIndexConfig)  # type: ignore
 rebuild_dataclass(MonitorConfig)  # type: ignore
