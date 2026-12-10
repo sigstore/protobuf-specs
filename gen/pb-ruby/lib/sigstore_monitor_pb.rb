@@ -5,9 +5,10 @@
 require 'google/protobuf'
 
 require 'google/api/field_behavior_pb'
+require 'sigstore_common_pb'
 
 
-descriptor_data = "\n\x16sigstore_monitor.proto\x12\x17\x64\x65v.sigstore.monitor.v1\x1a\x1fgoogle/api/field_behavior.proto\"q\n\x1cTransparencyLogMonitorConfig\x12\x16\n\x08read_url\x18\x01 \x01(\tB\x04\xe2\x41\x01\x02\x12\x18\n\nlog_origin\x18\x02 \x01(\tB\x04\xe2\x41\x01\x02\x12\x1f\n\x11major_api_version\x18\x03 \x01(\rB\x04\xe2\x41\x01\x02\"\xa2\x01\n\rMonitorConfig\x12I\n\nrekor_logs\x18\x01 \x03(\x0b\x32\x35.dev.sigstore.monitor.v1.TransparencyLogMonitorConfig\x12\x46\n\x07\x63t_logs\x18\x02 \x03(\x0b\x32\x35.dev.sigstore.monitor.v1.TransparencyLogMonitorConfigB\x80\x01\n\x1d\x64\x65v.sigstore.proto.monitor.v1B\x0cMonitorProtoP\x01Z7github.com/sigstore/protobuf-specs/gen/pb-go/monitor/v1\xea\x02\x15Sigstore::Monitor::V1b\x06proto3"
+descriptor_data = "\n\x16sigstore_monitor.proto\x12\x17\x64\x65v.sigstore.monitor.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x15sigstore_common.proto\"q\n\x1cTransparencyLogMonitorConfig\x12\x16\n\x08read_url\x18\x01 \x01(\tB\x04\xe2\x41\x01\x02\x12\x18\n\nlog_origin\x18\x02 \x01(\tB\x04\xe2\x41\x01\x02\x12\x1f\n\x11major_api_version\x18\x03 \x01(\rB\x04\xe2\x41\x01\x02\"\xa0\x01\n\x0bMapFunction\x12\x18\n\nkey_schema\x18\x01 \x01(\tB\x04\xe2\x41\x01\x02\x12\x1b\n\rmajor_version\x18\x02 \x01(\rB\x04\xe2\x41\x01\x02\x12\x1b\n\rminor_version\x18\x03 \x01(\rB\x04\xe2\x41\x01\x02\x12=\n\x0bwasm_digest\x18\x04 \x01(\x0b\x32\".dev.sigstore.common.v1.HashOutputB\x04\xe2\x41\x01\x02\"\xe8\x01\n\x15VerifiableIndexConfig\x12\x16\n\x08read_url\x18\x01 \x01(\tB\x04\xe2\x41\x01\x02\x12\x18\n\nlog_origin\x18\x02 \x01(\tB\x04\xe2\x41\x01\x02\x12\x1e\n\x10input_log_origin\x18\x03 \x01(\tB\x04\xe2\x41\x01\x02\x12;\n\npublic_key\x18\x04 \x01(\x0b\x32!.dev.sigstore.common.v1.PublicKeyB\x04\xe2\x41\x01\x02\x12:\n\x06map_fn\x18\x05 \x01(\x0b\x32$.dev.sigstore.monitor.v1.MapFunctionB\x04\xe2\x41\x01\x02J\x04\x08\x06\x10\x07\"\xee\x01\n\rMonitorConfig\x12I\n\nrekor_logs\x18\x01 \x03(\x0b\x32\x35.dev.sigstore.monitor.v1.TransparencyLogMonitorConfig\x12\x46\n\x07\x63t_logs\x18\x02 \x03(\x0b\x32\x35.dev.sigstore.monitor.v1.TransparencyLogMonitorConfig\x12J\n\x12verifiable_indexes\x18\x03 \x03(\x0b\x32..dev.sigstore.monitor.v1.VerifiableIndexConfigB\x80\x01\n\x1d\x64\x65v.sigstore.proto.monitor.v1B\x0cMonitorProtoP\x01Z7github.com/sigstore/protobuf-specs/gen/pb-go/monitor/v1\xea\x02\x15Sigstore::Monitor::V1b\x06proto3"
 
 pool = ::Google::Protobuf::DescriptorPool.generated_pool
 pool.add_serialized_file(descriptor_data)
@@ -16,6 +17,8 @@ module Sigstore
   module Monitor
     module V1
       TransparencyLogMonitorConfig = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("dev.sigstore.monitor.v1.TransparencyLogMonitorConfig").msgclass
+      MapFunction = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("dev.sigstore.monitor.v1.MapFunction").msgclass
+      VerifiableIndexConfig = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("dev.sigstore.monitor.v1.VerifiableIndexConfig").msgclass
       MonitorConfig = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("dev.sigstore.monitor.v1.MonitorConfig").msgclass
     end
   end

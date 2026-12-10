@@ -16,6 +16,7 @@ syntax = "proto3";
 package dev.sigstore.monitor.v1;
 
 import "google/api/field_behavior.proto";
+import "sigstore_common.proto";
 
 option go_package = "github.com/sigstore/protobuf-specs/gen/pb-go/monitor/v1";
 option java_package = "dev.sigstore.proto.monitor.v1";
@@ -39,6 +40,50 @@ message TransparencyLogMonitorConfig {
         uint32 major_api_version = 3 [(google.api.field_behavior) = REQUIRED];
 }
 
+// MapFunction identifies the mapping function a verifiable index is built with.
+message MapFunction {
+        // Name of the key formatting rules, e.g. "hashedrekordv002".
+        string key_schema = 1 [(google.api.field_behavior) = REQUIRED];
+
+        // Incremented when keys built under the previous rules are no longer
+        // emitted. Starts at 1. Monitors MUST NOT query an index whose
+        // key_schema or major_version they do not implement.
+        uint32 major_version = 2 [(google.api.field_behavior) = REQUIRED];
+
+        // Incremented when new keys are emitted in addition to existing ones.
+        uint32 minor_version = 3 [(google.api.field_behavior) = REQUIRED];
+
+        // SHA-256 digest of the WebAssembly module the index is built with.
+        // Auditors MUST run the module with this digest.
+        dev.sigstore.common.v1.HashOutput wasm_digest = 4 [(google.api.field_behavior) = REQUIRED];
+}
+
+// VerifiableIndexConfig describes a verifiable index over a Rekor log.
+message VerifiableIndexConfig {
+        // Base URL for lookups and for the output log's checkpoint and tiles.
+        string read_url = 1 [(google.api.field_behavior) = REQUIRED];
+
+        // Origin of the index's output log. Also the name of the key the
+        // output log signs its checkpoints with.
+        string log_origin = 2 [(google.api.field_behavior) = REQUIRED];
+
+        // Origin of the Rekor log this index is built from.
+        // Joins with rekor_logs and with the trusted root.
+        string input_log_origin = 3 [(google.api.field_behavior) = REQUIRED];
+
+        // Key that verifies the output log's checkpoints.
+        dev.sigstore.common.v1.PublicKey public_key = 4 [(google.api.field_behavior) = REQUIRED];
+
+        // The mapping function the index is built with.
+        MapFunction map_fn = 5 [(google.api.field_behavior) = REQUIRED];
+
+        // Reserved for the witnesses that cosign the output log's checkpoints
+        // and the quorum required. To be added once WitnessConfiguration is
+        // defined (sigstore/protobuf-specs#783). Until then, clients verify
+        // only the output log's own signature.
+        reserved 6;
+}
+
 // MonitorConfig contains the configurations for monitoring transparency logs.
 message MonitorConfig {
         // Grouping for Rekor signature transparency logs.
@@ -46,4 +91,7 @@ message MonitorConfig {
 
         // Grouping for Certificate Transparency (CT) logs.
         repeated TransparencyLogMonitorConfig ct_logs = 2;
+
+        // Verifiable indexes over the logs in rekor_logs.
+        repeated VerifiableIndexConfig verifiable_indexes = 3;
 }

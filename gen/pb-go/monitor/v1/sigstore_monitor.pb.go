@@ -21,6 +21,7 @@
 package v1
 
 import (
+	v1 "github.com/sigstore/protobuf-specs/gen/pb-go/common/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -104,20 +105,182 @@ func (x *TransparencyLogMonitorConfig) GetMajorApiVersion() uint32 {
 	return 0
 }
 
+// MapFunction identifies the mapping function a verifiable index is built with.
+type MapFunction struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Name of the key formatting rules, e.g. "hashedrekordv002".
+	KeySchema string `protobuf:"bytes,1,opt,name=key_schema,json=keySchema,proto3" json:"key_schema,omitempty"`
+	// Incremented when keys built under the previous rules are no longer
+	// emitted. Starts at 1. Monitors MUST NOT query an index whose
+	// key_schema or major_version they do not implement.
+	MajorVersion uint32 `protobuf:"varint,2,opt,name=major_version,json=majorVersion,proto3" json:"major_version,omitempty"`
+	// Incremented when new keys are emitted in addition to existing ones.
+	MinorVersion uint32 `protobuf:"varint,3,opt,name=minor_version,json=minorVersion,proto3" json:"minor_version,omitempty"`
+	// SHA-256 digest of the WebAssembly module the index is built with.
+	// Auditors MUST run the module with this digest.
+	WasmDigest    *v1.HashOutput `protobuf:"bytes,4,opt,name=wasm_digest,json=wasmDigest,proto3" json:"wasm_digest,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MapFunction) Reset() {
+	*x = MapFunction{}
+	mi := &file_sigstore_monitor_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MapFunction) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MapFunction) ProtoMessage() {}
+
+func (x *MapFunction) ProtoReflect() protoreflect.Message {
+	mi := &file_sigstore_monitor_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MapFunction.ProtoReflect.Descriptor instead.
+func (*MapFunction) Descriptor() ([]byte, []int) {
+	return file_sigstore_monitor_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *MapFunction) GetKeySchema() string {
+	if x != nil {
+		return x.KeySchema
+	}
+	return ""
+}
+
+func (x *MapFunction) GetMajorVersion() uint32 {
+	if x != nil {
+		return x.MajorVersion
+	}
+	return 0
+}
+
+func (x *MapFunction) GetMinorVersion() uint32 {
+	if x != nil {
+		return x.MinorVersion
+	}
+	return 0
+}
+
+func (x *MapFunction) GetWasmDigest() *v1.HashOutput {
+	if x != nil {
+		return x.WasmDigest
+	}
+	return nil
+}
+
+// VerifiableIndexConfig describes a verifiable index over a Rekor log.
+type VerifiableIndexConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Base URL for lookups and for the output log's checkpoint and tiles.
+	ReadUrl string `protobuf:"bytes,1,opt,name=read_url,json=readUrl,proto3" json:"read_url,omitempty"`
+	// Origin of the index's output log. Also the name of the key the
+	// output log signs its checkpoints with.
+	LogOrigin string `protobuf:"bytes,2,opt,name=log_origin,json=logOrigin,proto3" json:"log_origin,omitempty"`
+	// Origin of the Rekor log this index is built from.
+	// Joins with rekor_logs and with the trusted root.
+	InputLogOrigin string `protobuf:"bytes,3,opt,name=input_log_origin,json=inputLogOrigin,proto3" json:"input_log_origin,omitempty"`
+	// Key that verifies the output log's checkpoints.
+	PublicKey *v1.PublicKey `protobuf:"bytes,4,opt,name=public_key,json=publicKey,proto3" json:"public_key,omitempty"`
+	// The mapping function the index is built with.
+	MapFn         *MapFunction `protobuf:"bytes,5,opt,name=map_fn,json=mapFn,proto3" json:"map_fn,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VerifiableIndexConfig) Reset() {
+	*x = VerifiableIndexConfig{}
+	mi := &file_sigstore_monitor_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VerifiableIndexConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VerifiableIndexConfig) ProtoMessage() {}
+
+func (x *VerifiableIndexConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_sigstore_monitor_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VerifiableIndexConfig.ProtoReflect.Descriptor instead.
+func (*VerifiableIndexConfig) Descriptor() ([]byte, []int) {
+	return file_sigstore_monitor_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *VerifiableIndexConfig) GetReadUrl() string {
+	if x != nil {
+		return x.ReadUrl
+	}
+	return ""
+}
+
+func (x *VerifiableIndexConfig) GetLogOrigin() string {
+	if x != nil {
+		return x.LogOrigin
+	}
+	return ""
+}
+
+func (x *VerifiableIndexConfig) GetInputLogOrigin() string {
+	if x != nil {
+		return x.InputLogOrigin
+	}
+	return ""
+}
+
+func (x *VerifiableIndexConfig) GetPublicKey() *v1.PublicKey {
+	if x != nil {
+		return x.PublicKey
+	}
+	return nil
+}
+
+func (x *VerifiableIndexConfig) GetMapFn() *MapFunction {
+	if x != nil {
+		return x.MapFn
+	}
+	return nil
+}
+
 // MonitorConfig contains the configurations for monitoring transparency logs.
 type MonitorConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Grouping for Rekor signature transparency logs.
 	RekorLogs []*TransparencyLogMonitorConfig `protobuf:"bytes,1,rep,name=rekor_logs,json=rekorLogs,proto3" json:"rekor_logs,omitempty"`
 	// Grouping for Certificate Transparency (CT) logs.
-	CtLogs        []*TransparencyLogMonitorConfig `protobuf:"bytes,2,rep,name=ct_logs,json=ctLogs,proto3" json:"ct_logs,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	CtLogs []*TransparencyLogMonitorConfig `protobuf:"bytes,2,rep,name=ct_logs,json=ctLogs,proto3" json:"ct_logs,omitempty"`
+	// Verifiable indexes over the logs in rekor_logs.
+	VerifiableIndexes []*VerifiableIndexConfig `protobuf:"bytes,3,rep,name=verifiable_indexes,json=verifiableIndexes,proto3" json:"verifiable_indexes,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *MonitorConfig) Reset() {
 	*x = MonitorConfig{}
-	mi := &file_sigstore_monitor_proto_msgTypes[1]
+	mi := &file_sigstore_monitor_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -129,7 +292,7 @@ func (x *MonitorConfig) String() string {
 func (*MonitorConfig) ProtoMessage() {}
 
 func (x *MonitorConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_sigstore_monitor_proto_msgTypes[1]
+	mi := &file_sigstore_monitor_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -142,7 +305,7 @@ func (x *MonitorConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MonitorConfig.ProtoReflect.Descriptor instead.
 func (*MonitorConfig) Descriptor() ([]byte, []int) {
-	return file_sigstore_monitor_proto_rawDescGZIP(), []int{1}
+	return file_sigstore_monitor_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *MonitorConfig) GetRekorLogs() []*TransparencyLogMonitorConfig {
@@ -159,20 +322,43 @@ func (x *MonitorConfig) GetCtLogs() []*TransparencyLogMonitorConfig {
 	return nil
 }
 
+func (x *MonitorConfig) GetVerifiableIndexes() []*VerifiableIndexConfig {
+	if x != nil {
+		return x.VerifiableIndexes
+	}
+	return nil
+}
+
 var File_sigstore_monitor_proto protoreflect.FileDescriptor
 
 const file_sigstore_monitor_proto_rawDesc = "" +
 	"\n" +
-	"\x16sigstore_monitor.proto\x12\x17dev.sigstore.monitor.v1\x1a\x1fgoogle/api/field_behavior.proto\"\x96\x01\n" +
+	"\x16sigstore_monitor.proto\x12\x17dev.sigstore.monitor.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x15sigstore_common.proto\"\x96\x01\n" +
 	"\x1cTransparencyLogMonitorConfig\x12\x1f\n" +
 	"\bread_url\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\areadUrl\x12#\n" +
 	"\n" +
 	"log_origin\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\tlogOrigin\x120\n" +
-	"\x11major_api_version\x18\x03 \x01(\rB\x04\xe2A\x01\x02R\x0fmajorApiVersion\"\xb5\x01\n" +
+	"\x11major_api_version\x18\x03 \x01(\rB\x04\xe2A\x01\x02R\x0fmajorApiVersion\"\xd3\x01\n" +
+	"\vMapFunction\x12#\n" +
+	"\n" +
+	"key_schema\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tkeySchema\x12)\n" +
+	"\rmajor_version\x18\x02 \x01(\rB\x04\xe2A\x01\x02R\fmajorVersion\x12)\n" +
+	"\rminor_version\x18\x03 \x01(\rB\x04\xe2A\x01\x02R\fminorVersion\x12I\n" +
+	"\vwasm_digest\x18\x04 \x01(\v2\".dev.sigstore.common.v1.HashOutputB\x04\xe2A\x01\x02R\n" +
+	"wasmDigest\"\x9e\x02\n" +
+	"\x15VerifiableIndexConfig\x12\x1f\n" +
+	"\bread_url\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\areadUrl\x12#\n" +
+	"\n" +
+	"log_origin\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\tlogOrigin\x12.\n" +
+	"\x10input_log_origin\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x0einputLogOrigin\x12F\n" +
+	"\n" +
+	"public_key\x18\x04 \x01(\v2!.dev.sigstore.common.v1.PublicKeyB\x04\xe2A\x01\x02R\tpublicKey\x12A\n" +
+	"\x06map_fn\x18\x05 \x01(\v2$.dev.sigstore.monitor.v1.MapFunctionB\x04\xe2A\x01\x02R\x05mapFnJ\x04\b\x06\x10\a\"\x94\x02\n" +
 	"\rMonitorConfig\x12T\n" +
 	"\n" +
 	"rekor_logs\x18\x01 \x03(\v25.dev.sigstore.monitor.v1.TransparencyLogMonitorConfigR\trekorLogs\x12N\n" +
-	"\act_logs\x18\x02 \x03(\v25.dev.sigstore.monitor.v1.TransparencyLogMonitorConfigR\x06ctLogsB\x80\x01\n" +
+	"\act_logs\x18\x02 \x03(\v25.dev.sigstore.monitor.v1.TransparencyLogMonitorConfigR\x06ctLogs\x12]\n" +
+	"\x12verifiable_indexes\x18\x03 \x03(\v2..dev.sigstore.monitor.v1.VerifiableIndexConfigR\x11verifiableIndexesB\x80\x01\n" +
 	"\x1ddev.sigstore.proto.monitor.v1B\fMonitorProtoP\x01Z7github.com/sigstore/protobuf-specs/gen/pb-go/monitor/v1\xea\x02\x15Sigstore::Monitor::V1b\x06proto3"
 
 var (
@@ -187,19 +373,27 @@ func file_sigstore_monitor_proto_rawDescGZIP() []byte {
 	return file_sigstore_monitor_proto_rawDescData
 }
 
-var file_sigstore_monitor_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_sigstore_monitor_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_sigstore_monitor_proto_goTypes = []any{
 	(*TransparencyLogMonitorConfig)(nil), // 0: dev.sigstore.monitor.v1.TransparencyLogMonitorConfig
-	(*MonitorConfig)(nil),                // 1: dev.sigstore.monitor.v1.MonitorConfig
+	(*MapFunction)(nil),                  // 1: dev.sigstore.monitor.v1.MapFunction
+	(*VerifiableIndexConfig)(nil),        // 2: dev.sigstore.monitor.v1.VerifiableIndexConfig
+	(*MonitorConfig)(nil),                // 3: dev.sigstore.monitor.v1.MonitorConfig
+	(*v1.HashOutput)(nil),                // 4: dev.sigstore.common.v1.HashOutput
+	(*v1.PublicKey)(nil),                 // 5: dev.sigstore.common.v1.PublicKey
 }
 var file_sigstore_monitor_proto_depIdxs = []int32{
-	0, // 0: dev.sigstore.monitor.v1.MonitorConfig.rekor_logs:type_name -> dev.sigstore.monitor.v1.TransparencyLogMonitorConfig
-	0, // 1: dev.sigstore.monitor.v1.MonitorConfig.ct_logs:type_name -> dev.sigstore.monitor.v1.TransparencyLogMonitorConfig
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	4, // 0: dev.sigstore.monitor.v1.MapFunction.wasm_digest:type_name -> dev.sigstore.common.v1.HashOutput
+	5, // 1: dev.sigstore.monitor.v1.VerifiableIndexConfig.public_key:type_name -> dev.sigstore.common.v1.PublicKey
+	1, // 2: dev.sigstore.monitor.v1.VerifiableIndexConfig.map_fn:type_name -> dev.sigstore.monitor.v1.MapFunction
+	0, // 3: dev.sigstore.monitor.v1.MonitorConfig.rekor_logs:type_name -> dev.sigstore.monitor.v1.TransparencyLogMonitorConfig
+	0, // 4: dev.sigstore.monitor.v1.MonitorConfig.ct_logs:type_name -> dev.sigstore.monitor.v1.TransparencyLogMonitorConfig
+	2, // 5: dev.sigstore.monitor.v1.MonitorConfig.verifiable_indexes:type_name -> dev.sigstore.monitor.v1.VerifiableIndexConfig
+	6, // [6:6] is the sub-list for method output_type
+	6, // [6:6] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_sigstore_monitor_proto_init() }
@@ -213,7 +407,7 @@ func file_sigstore_monitor_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sigstore_monitor_proto_rawDesc), len(file_sigstore_monitor_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

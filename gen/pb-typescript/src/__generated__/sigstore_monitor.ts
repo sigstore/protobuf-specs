@@ -5,6 +5,7 @@
 // source: sigstore_monitor.proto
 
 /* eslint-disable */
+import { HashOutput, PublicKey } from "./sigstore_common";
 
 /** TransparencyLogMonitorConfig describes the configuration for monitoring a single transparency log. */
 export interface TransparencyLogMonitorConfig {
@@ -26,12 +27,55 @@ export interface TransparencyLogMonitorConfig {
   majorApiVersion: number;
 }
 
+/** MapFunction identifies the mapping function a verifiable index is built with. */
+export interface MapFunction {
+  /** Name of the key formatting rules, e.g. "hashedrekordv002". */
+  keySchema: string;
+  /**
+   * Incremented when keys built under the previous rules are no longer
+   * emitted. Starts at 1. Monitors MUST NOT query an index whose
+   * key_schema or major_version they do not implement.
+   */
+  majorVersion: number;
+  /** Incremented when new keys are emitted in addition to existing ones. */
+  minorVersion: number;
+  /**
+   * SHA-256 digest of the WebAssembly module the index is built with.
+   * Auditors MUST run the module with this digest.
+   */
+  wasmDigest: HashOutput | undefined;
+}
+
+/** VerifiableIndexConfig describes a verifiable index over a Rekor log. */
+export interface VerifiableIndexConfig {
+  /** Base URL for lookups and for the output log's checkpoint and tiles. */
+  readUrl: string;
+  /**
+   * Origin of the index's output log. Also the name of the key the
+   * output log signs its checkpoints with.
+   */
+  logOrigin: string;
+  /**
+   * Origin of the Rekor log this index is built from.
+   * Joins with rekor_logs and with the trusted root.
+   */
+  inputLogOrigin: string;
+  /** Key that verifies the output log's checkpoints. */
+  publicKey:
+    | PublicKey
+    | undefined;
+  /** The mapping function the index is built with. */
+  mapFn: MapFunction | undefined;
+}
+
 /** MonitorConfig contains the configurations for monitoring transparency logs. */
 export interface MonitorConfig {
   /** Grouping for Rekor signature transparency logs. */
   rekorLogs: TransparencyLogMonitorConfig[];
   /** Grouping for Certificate Transparency (CT) logs. */
   ctLogs: TransparencyLogMonitorConfig[];
+  /** Verifiable indexes over the logs in rekor_logs. */
+  verifiableIndexes: VerifiableIndexConfig[];
 }
 
 export const TransparencyLogMonitorConfig: MessageFns<TransparencyLogMonitorConfig> = {
@@ -58,6 +102,66 @@ export const TransparencyLogMonitorConfig: MessageFns<TransparencyLogMonitorConf
   },
 };
 
+export const MapFunction: MessageFns<MapFunction> = {
+  fromJSON(object: any): MapFunction {
+    return {
+      keySchema: isSet(object.keySchema) ? globalThis.String(object.keySchema) : "",
+      majorVersion: isSet(object.majorVersion) ? globalThis.Number(object.majorVersion) : 0,
+      minorVersion: isSet(object.minorVersion) ? globalThis.Number(object.minorVersion) : 0,
+      wasmDigest: isSet(object.wasmDigest) ? HashOutput.fromJSON(object.wasmDigest) : undefined,
+    };
+  },
+
+  toJSON(message: MapFunction): unknown {
+    const obj: any = {};
+    if (message.keySchema !== "") {
+      obj.keySchema = message.keySchema;
+    }
+    if (message.majorVersion !== 0) {
+      obj.majorVersion = Math.round(message.majorVersion);
+    }
+    if (message.minorVersion !== 0) {
+      obj.minorVersion = Math.round(message.minorVersion);
+    }
+    if (message.wasmDigest !== undefined) {
+      obj.wasmDigest = HashOutput.toJSON(message.wasmDigest);
+    }
+    return obj;
+  },
+};
+
+export const VerifiableIndexConfig: MessageFns<VerifiableIndexConfig> = {
+  fromJSON(object: any): VerifiableIndexConfig {
+    return {
+      readUrl: isSet(object.readUrl) ? globalThis.String(object.readUrl) : "",
+      logOrigin: isSet(object.logOrigin) ? globalThis.String(object.logOrigin) : "",
+      inputLogOrigin: isSet(object.inputLogOrigin) ? globalThis.String(object.inputLogOrigin) : "",
+      publicKey: isSet(object.publicKey) ? PublicKey.fromJSON(object.publicKey) : undefined,
+      mapFn: isSet(object.mapFn) ? MapFunction.fromJSON(object.mapFn) : undefined,
+    };
+  },
+
+  toJSON(message: VerifiableIndexConfig): unknown {
+    const obj: any = {};
+    if (message.readUrl !== "") {
+      obj.readUrl = message.readUrl;
+    }
+    if (message.logOrigin !== "") {
+      obj.logOrigin = message.logOrigin;
+    }
+    if (message.inputLogOrigin !== "") {
+      obj.inputLogOrigin = message.inputLogOrigin;
+    }
+    if (message.publicKey !== undefined) {
+      obj.publicKey = PublicKey.toJSON(message.publicKey);
+    }
+    if (message.mapFn !== undefined) {
+      obj.mapFn = MapFunction.toJSON(message.mapFn);
+    }
+    return obj;
+  },
+};
+
 export const MonitorConfig: MessageFns<MonitorConfig> = {
   fromJSON(object: any): MonitorConfig {
     return {
@@ -66,6 +170,9 @@ export const MonitorConfig: MessageFns<MonitorConfig> = {
         : [],
       ctLogs: globalThis.Array.isArray(object?.ctLogs)
         ? object.ctLogs.map((e: any) => TransparencyLogMonitorConfig.fromJSON(e))
+        : [],
+      verifiableIndexes: globalThis.Array.isArray(object?.verifiableIndexes)
+        ? object.verifiableIndexes.map((e: any) => VerifiableIndexConfig.fromJSON(e))
         : [],
     };
   },
@@ -77,6 +184,9 @@ export const MonitorConfig: MessageFns<MonitorConfig> = {
     }
     if (message.ctLogs?.length) {
       obj.ctLogs = message.ctLogs.map((e) => TransparencyLogMonitorConfig.toJSON(e));
+    }
+    if (message.verifiableIndexes?.length) {
+      obj.verifiableIndexes = message.verifiableIndexes.map((e) => VerifiableIndexConfig.toJSON(e));
     }
     return obj;
   },
