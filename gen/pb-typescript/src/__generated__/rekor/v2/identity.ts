@@ -29,7 +29,7 @@ export interface PublicKeyCredential {
 export enum PublicKeyCredential_Algorithm {
   ALGORITHM_UNSPECIFIED = 0,
   /** ML_DSA_44 - ML-DSA-44 raw 1,312-byte public key and 2,420-byte signature (FIPS 204). */
-  ML_DSA_44 = 6,
+  ML_DSA_44 = 1,
 }
 
 export function publicKeyCredential_AlgorithmFromJSON(object: any): PublicKeyCredential_Algorithm {
@@ -37,7 +37,7 @@ export function publicKeyCredential_AlgorithmFromJSON(object: any): PublicKeyCre
     case 0:
     case "ALGORITHM_UNSPECIFIED":
       return PublicKeyCredential_Algorithm.ALGORITHM_UNSPECIFIED;
-    case 6:
+    case 1:
     case "ML_DSA_44":
       return PublicKeyCredential_Algorithm.ML_DSA_44;
     default:

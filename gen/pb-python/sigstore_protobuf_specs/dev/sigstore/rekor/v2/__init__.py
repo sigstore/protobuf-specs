@@ -25,7 +25,7 @@ from ...common import v1 as __common_v1__
 
 class PublicKeyCredentialAlgorithm(betterproto.Enum):
     ALGORITHM_UNSPECIFIED = 0
-    ML_DSA_44 = 6
+    ML_DSA_44 = 1
     """
     ML-DSA-44 raw 1,312-byte public key and 2,420-byte signature (FIPS 204).
     """
