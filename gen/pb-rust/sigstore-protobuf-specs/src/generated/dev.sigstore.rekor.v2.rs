@@ -258,7 +258,7 @@ pub mod public_key_credential {
     pub enum Algorithm {
         Unspecified = 0,
         /// ML-DSA-44 raw 1,312-byte public key and 2,420-byte signature (FIPS 204).
-        MlDsa44 = 6,
+        MlDsa44 = 1,
     }
     impl Algorithm {
         /// String value of the enum field names used in the ProtoBuf definition.

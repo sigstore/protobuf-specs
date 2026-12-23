@@ -35,7 +35,7 @@ pub struct Signature {
     ///    SHA256(ReceiptType || leaf owner) || SHA256(SHA256(data)) ||
     ///    SHA256(SHA256(name1)) || SHA256(SHA256(value1)) || ... ||
     ///    SHA256(SHA256(nameN)) || SHA256(SHA256(valueN))
-    ///    where 0x01 is the leaf version, ReceiptType MUST be 0x06
+    ///    where 0x01 is the leaf version, ReceiptType MUST be 0x01
     ///    (ML-DSA-44), leaf owner is the raw ML-DSA-44 public key, and
     ///    optional context name-value pairs are distinct and sorted
     ///    lexicographically by SHA256(SHA256(name)).
