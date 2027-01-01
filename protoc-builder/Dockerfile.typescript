@@ -1,4 +1,4 @@
-FROM node:26@sha256:6d2c7d5d074bf72f81ddc252b4fbb5d625bc028eeda49cb4b8c2ff8eda1ee617 AS typescript-builder
+FROM node:26@sha256:92161bd46fb90ae229ff170d73c37f231bb152f52d2264b72b8ac5d00c760f21 AS typescript-builder
 RUN mkdir /app
 COPY hack/package*.json /app
 WORKDIR /app
@@ -7,9 +7,9 @@ WORKDIR /app
 RUN npm ci --install-strategy=shallow
 
 # /usr/bin/env is called from ts-proto but not in distroless by default; we use busybox for this
-FROM gcr.io/distroless/base-debian13:debug-nonroot@sha256:b983ff12a94fb4db956f4c47ebdf2d4c759e56a3c2539be2b382a4ea0530607c AS env-source
+FROM gcr.io/distroless/base-debian13:debug-nonroot@sha256:d3338fe32a5b85299cafbe3f2e8a82481a7dd12d2ced7a475464aec99499748d AS env-source
 
-FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:675c532423b908f9e56f9d60a4e62309b63cd2a3175acb90a46b96f7ee68e121
+FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
 
 # node is installed in a non-default location in distroless
 ENV PATH=$PATH:/nodejs/bin
