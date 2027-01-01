@@ -12,20 +12,26 @@ jobs:
     name: Update protobuf includes to latest commit
     runs-on: ubuntu-latest
     permissions:
-      contents: write      # required for pushing commits to a branch
-      pull-requests: write # required for creating a new PR
+      id-token: write # required for GitHub App workload federation
 
     steps:
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: Iv23li1HciafJlF0mMs2
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
           persist-credentials: true  # zizmor: ignore[artipacked]
 
       - name: Extract latest commit hash from googleapis/googleapis and create PR
         env:
           RUN_ID: ${{ github.run_id }}
-          GH_TOKEN: ${{ secrets.GOOGLEAPIS_SIGSTOREBOT_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           (cd /tmp && git clone --depth=1 https://github.com/googleapis/googleapis)
           export LATEST_COMMIT_HASH=$(cd /tmp/googleapis && git log -n 1 --format=%H)
@@ -33,8 +39,8 @@ jobs:
 
           make all
 
-          git config user.name "Sigstore Bot"
-          git config user.email "86837369+sigstore-bot@users.noreply.github.com"
+          git config user.name "protobuf-specs-app[bot]"
+          git config user.email "376426438+protobuf-specs-app[bot]@users.noreply.github.com"
           git config --global --type bool push.autoSetupRemote true
           git add -A
           git checkout -b googleapis-${RUN_ID}
@@ -49,20 +55,26 @@ jobs:
     runs-on: ubuntu-latest
     name: Update gRPC Gateway OpenAPI v2 includes to latest commit
     permissions:
-      contents: write      # required for pushing commits to a branch
-      pull-requests: write # required for creating a new PR
+      id-token: write # required for GitHub App workload federation
 
     steps:
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: Iv23li1HciafJlF0mMs2
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
           persist-credentials: true  # zizmor: ignore[artipacked]
 
       - name: Extract latest commit hash from grpc-ecosystem/grpc-gateway and create PR
         env:
           RUN_ID: ${{ github.run_id }}
-          GH_TOKEN: ${{ secrets.GOOGLEAPIS_SIGSTOREBOT_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           (cd /tmp && git clone --depth=1 https://github.com/grpc-ecosystem/grpc-gateway)
           export LATEST_COMMIT_HASH=$(cd /tmp/grpc-gateway && git log -n 1 --format=%H)
@@ -70,8 +82,8 @@ jobs:
 
           make all
 
-          git config user.name "Sigstore Bot"
-          git config user.email "86837369+sigstore-bot@users.noreply.github.com"
+          git config user.name "protobuf-specs-app[bot]"
+          git config user.email "376426438+protobuf-specs-app[bot]@users.noreply.github.com"
           git config --global --type bool push.autoSetupRemote true
           git add -A
           git checkout -b grpc-gateway-${RUN_ID}
