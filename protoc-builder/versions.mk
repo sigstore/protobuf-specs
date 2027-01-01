@@ -15,7 +15,7 @@ DEFAULT_PROTOC_VERSION=v36.2
 DEFAULT_PROTOC_CHECKSUM=sha256:121f6c7afe1d4d0e3ea6aab9432038599250134cbf4474cb1167d2c7decd4278
 
 # git commit from https://github.com/googleapis/googleapis
-DEFAULT_GOOGLEAPIS_COMMIT=fc38bc195c0db21fbf363f2b6d824b191e7496d1
+DEFAULT_GOOGLEAPIS_COMMIT=376e6be375320fe2b5c3539e2de10752406fff4b
 # git commit from https://github.com/grpc-ecosystem/grpc-gateway
 DEFAULT_GRPC_GATEWAY_COMMIT=e5ed541ac35240c3fc5a48cb7a066a773c07900e
 
