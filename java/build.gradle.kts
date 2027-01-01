@@ -2,7 +2,7 @@ plugins {
     `java-library`
     `maven-publish`
     id("dev.sigstore.sign") version "2.4.0"
-    id("com.diffplug.spotless") version "8.11.0"
+    id("com.diffplug.spotless") version "8.12.0"
     id("com.gradleup.nmcp") version "1.6.2"
     id("com.gradleup.nmcp.aggregation") version "1.6.2"
     `signing`
