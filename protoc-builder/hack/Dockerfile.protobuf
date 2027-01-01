@@ -1,3 +1,3 @@
 # This Dockerfile exists to allow Dependabot to watch Homebrew builds of protobuf for triggering updates
 # We don't actually use the content of this image in the repo, as this is a dynamically linked version of protoc
-FROM ghcr.io/homebrew/core/protobuf:36.2@sha256:35a58af1b522504fd3e782f3eff2d0a21ec68fcce99a80e6deab1d035c6c8144
+FROM ghcr.io/homebrew/core/protobuf:37.1@sha256:4785babe71494865600a12f3e6059330872db68cf4b5234438023da7ac79e768
